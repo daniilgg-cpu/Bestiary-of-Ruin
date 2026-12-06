@@ -3,9 +3,9 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_REST_ROTATION := Vector3(0.55, -0.3, 0.0)
-const SWORD_WINDUP_ROTATION := Vector3(-0.45, -1.25, 0.0)
-const SWORD_SLASH_ROTATION := Vector3(-0.45, 1.5, 0.0)
+const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
+const SWORD_WINDUP_ROTATION := Vector3(-0.5, -1.7, 0.1)
+const SWORD_SLASH_ROTATION := Vector3(-0.5, 2.2, -0.1)
 
 @export var max_health: int = 5
 @export var move_speed: float = 6.0
@@ -14,7 +14,8 @@ const SWORD_SLASH_ROTATION := Vector3(-0.45, 1.5, 0.0)
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
 @export var attack_reach: float = 2.6
-@export var attack_arc_deg: float = 75.0
+@export var attack_arc_deg: float = 85.0
+@export var attack_cleave_radius: float = 1.3
 @export var attack_cooldown: float = 0.7
 @export var mouse_sensitivity: float = 0.003
 
@@ -33,7 +34,7 @@ func _ready() -> void:
 	add_to_group("player")
 	health = max_health
 	_sword_pivot.rotation = SWORD_REST_ROTATION
-	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
+	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -124,7 +125,7 @@ func _deal_damage() -> void:
 		var distance := to.length()
 		if distance > attack_reach:
 			continue
-		if distance > 0.1 and forward.angle_to(to.normalized()) > max_angle:
+		if distance > attack_cleave_radius and forward.angle_to(to.normalized()) > max_angle:
 			continue
 		if enemy.has_method("take_damage"):
 			enemy.take_damage(attack_damage)

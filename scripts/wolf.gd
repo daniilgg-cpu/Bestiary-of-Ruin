@@ -4,9 +4,9 @@ extends CharacterBody3D
 const BOOK_SCENE := preload("res://scenes/book_pickup.tscn")
 
 @export var max_health: int = 3
-@export var move_speed: float = 3.5
+@export var move_speed: float = 4.0
 @export var aggro_range: float = 9.0
-@export var attack_range: float = 1.7
+@export var attack_range: float = 2.4
 @export var attack_damage: int = 1
 @export var attack_cooldown: float = 1.4
 
@@ -17,6 +17,8 @@ var _bob_time: float = 0.0
 var _base_pivot_y: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+var _anim: AnimationPlayer
+
 @onready var _mesh_pivot: Node3D = $MeshPivot
 @onready var _player: Node3D = get_tree().get_first_node_in_group("player")
 
@@ -26,6 +28,11 @@ func _ready() -> void:
 	health = max_health
 	_mesh_pivot.rotation.y = deg_to_rad(-90.0)
 	_base_pivot_y = _mesh_pivot.position.y
+	_anim = _mesh_pivot.get_node_or_null("Model/AnimationPlayer")
+	if _anim == null:
+		var model := _mesh_pivot.get_node_or_null("Model")
+		if model != null:
+			_anim = model.find_child("AnimationPlayer", true, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -69,6 +76,14 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	if _anim != null:
+		if moving:
+			if _anim.current_animation != "Walk":
+				_anim.play("Walk")
+		elif _anim.current_animation != "":
+			_anim.pause()
+		return
+
 	if moving:
 		_bob_time += delta * 14.0
 		_mesh_pivot.position.y = _base_pivot_y + absf(sin(_bob_time)) * 0.09
@@ -94,7 +109,7 @@ func _attack() -> void:
 			return
 		var to_player := _player.global_position - global_position
 		to_player.y = 0.0
-		if to_player.length() <= attack_range + 0.6 and _player.has_method("take_damage"):
+		if to_player.length() <= attack_range + 1.0 and _player.has_method("take_damage"):
 			_player.take_damage(attack_damage)
 	)
 

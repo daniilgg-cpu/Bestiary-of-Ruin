@@ -1,19 +1,19 @@
 [gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/wolf.gd" id="1_wolf"]
-[ext_resource type="PackedScene" path="res://volf.glb" id="2_model"]
+[ext_resource type="PackedScene" path="res://volf_rigged.glb" id="2_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_body"]
-size = Vector3(0.95, 0.7, 0.65)
+size = Vector3(1.7, 1.26, 1.17)
 
 [node name="Wolf" type="CharacterBody3D" groups=["enemies"]]
 script = ExtResource("1_wolf")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.63, 0)
 shape = SubResource("BoxShape3D_body")
 
 [node name="MeshPivot" type="Node3D" parent="."]
 
 [node name="Model" parent="MeshPivot" instance=ExtResource("2_model")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0.59, 0)

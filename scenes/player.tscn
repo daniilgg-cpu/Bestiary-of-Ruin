@@ -42,7 +42,7 @@ current = true
 fov = 70.0
 
 [node name="SwordPivot" type="Node3D" parent="MeshPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.05, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.05, 0.3)
 
 [node name="Sword" parent="MeshPivot/SwordPivot" instance=ExtResource("2_sword")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
