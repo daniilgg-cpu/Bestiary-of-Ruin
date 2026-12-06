@@ -24,7 +24,7 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 func _ready() -> void:
 	add_to_group("enemies")
 	health = max_health
-	_mesh_pivot.rotation.y = deg_to_rad(90.0)
+	_mesh_pivot.rotation.y = deg_to_rad(-90.0)
 	_base_pivot_y = _mesh_pivot.position.y
 
 
@@ -70,12 +70,14 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	if moving:
-		_bob_time += delta * 12.0
-		_mesh_pivot.position.y = _base_pivot_y + absf(sin(_bob_time)) * 0.07
-		_mesh_pivot.rotation.z = sin(_bob_time) * 0.06
+		_bob_time += delta * 14.0
+		_mesh_pivot.position.y = _base_pivot_y + absf(sin(_bob_time)) * 0.09
+		_mesh_pivot.rotation.z = sin(_bob_time) * 0.08
+		_mesh_pivot.rotation.x = sin(_bob_time * 0.5) * 0.12
 	else:
 		_mesh_pivot.position.y = lerpf(_mesh_pivot.position.y, _base_pivot_y, 8.0 * delta)
 		_mesh_pivot.rotation.z = lerpf(_mesh_pivot.rotation.z, 0.0, 8.0 * delta)
+		_mesh_pivot.rotation.x = lerpf(_mesh_pivot.rotation.x, 0.0, 8.0 * delta)
 
 
 func _attack() -> void:

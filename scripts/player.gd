@@ -3,8 +3,9 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_REST_ROTATION := Vector3(0.45, 0.55, 0.2)
-const SWORD_SWING_ROTATION := Vector3(-0.6, -1.1, 0.35)
+const SWORD_REST_ROTATION := Vector3(0.55, -0.3, 0.0)
+const SWORD_WINDUP_ROTATION := Vector3(-0.45, -1.25, 0.0)
+const SWORD_SLASH_ROTATION := Vector3(-0.45, 1.5, 0.0)
 
 @export var max_health: int = 5
 @export var move_speed: float = 6.0
@@ -12,6 +13,8 @@ const SWORD_SWING_ROTATION := Vector3(-0.6, -1.1, 0.35)
 @export var acceleration: float = 12.0
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
+@export var attack_reach: float = 2.6
+@export var attack_arc_deg: float = 75.0
 @export var attack_cooldown: float = 0.7
 @export var mouse_sensitivity: float = 0.003
 
@@ -23,14 +26,14 @@ var _attacking := false
 @onready var _mesh: Node3D = $MeshPivot
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
-@onready var _sword_pivot: Node3D = $SwordPivot
+@onready var _sword_pivot: Node3D = $MeshPivot/SwordPivot
 
 
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
 	_sword_pivot.rotation = SWORD_REST_ROTATION
-	$SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
+	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -97,31 +100,34 @@ func _try_attack() -> void:
 
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	var tween := create_tween()
-	tween.tween_property(_sword_pivot, "rotation", SWORD_SWING_ROTATION, 0.18) \
+	tween.tween_property(_sword_pivot, "rotation", SWORD_WINDUP_ROTATION, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_sword_pivot, "rotation:y", SWORD_SLASH_ROTATION.y * 0.25, 0.08) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_deal_damage)
-	tween.tween_property(_sword_pivot, "rotation", SWORD_REST_ROTATION, 0.25) \
+	tween.tween_property(_sword_pivot, "rotation", SWORD_SLASH_ROTATION, 0.10) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_sword_pivot, "rotation", SWORD_REST_ROTATION, 0.28) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: _attacking = false)
 
 
 func _deal_damage() -> void:
-	var shape := SphereShape3D.new()
-	shape.radius = 1.3
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	query.transform = Transform3D(
-		Basis.IDENTITY,
-		global_position + -_mesh.global_transform.basis.z * 1.2 + Vector3.UP * 0.9
-	)
-	query.exclude = [get_rid()]
-	query.collide_with_areas = false
+	var forward := _mesh.global_transform.basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var max_angle := deg_to_rad(attack_arc_deg)
 
-	var hits := get_world_3d().direct_space_state.intersect_shape(query, 8)
-	for hit in hits:
-		var collider: Object = hit.get("collider")
-		if collider != null and collider.is_in_group("enemies") and collider.has_method("take_damage"):
-			collider.take_damage(attack_damage)
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var to: Vector3 = enemy.global_position - global_position
+		to.y = 0.0
+		var distance := to.length()
+		if distance > attack_reach:
+			continue
+		if distance > 0.1 and forward.angle_to(to.normalized()) > max_angle:
+			continue
+		if enemy.has_method("take_damage"):
+			enemy.take_damage(attack_damage)
 
 
 func take_damage(amount: int) -> void:

@@ -41,7 +41,8 @@ collision_mask = 1
 current = true
 fov = 70.0
 
-[node name="SwordPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.0, 0.1)
+[node name="SwordPivot" type="Node3D" parent="MeshPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.05, 0.15)
 
-[node name="Sword" parent="SwordPivot" instance=ExtResource("2_sword")]
+[node name="Sword" parent="MeshPivot/SwordPivot" instance=ExtResource("2_sword")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
