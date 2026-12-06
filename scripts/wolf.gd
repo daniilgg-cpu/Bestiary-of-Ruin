@@ -7,7 +7,7 @@ const BOOK_SCENE := preload("res://scenes/book_pickup.tscn")
 @export var move_speed: float = 4.0
 @export var aggro_range: float = 9.0
 @export var attack_range: float = 2.4
-@export var attack_damage: int = 1
+@export var attack_damage: int = 12
 @export var attack_cooldown: float = 1.4
 
 var health: int

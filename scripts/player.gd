@@ -4,10 +4,13 @@ extends CharacterBody3D
 signal health_changed(current: int, max: int)
 
 const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
-const SWORD_WINDUP_ROTATION := Vector3(-0.5, -1.7, 0.1)
+const SWORD_WINDUP_ROTATION := Vector3(-0.7, -1.7, 0.1)
 const SWORD_SLASH_ROTATION := Vector3(-0.5, 2.2, -0.1)
+const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
+const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
+const SWORD_SLASH_POS := Vector3(1.15, 0.65, 0.6)
 
-@export var max_health: int = 5
+@export var max_health: int = 100
 @export var move_speed: float = 6.0
 @export var sprint_multiplier: float = 1.6
 @export var acceleration: float = 12.0
@@ -100,15 +103,26 @@ func _try_attack() -> void:
 		_mesh.rotation.y = atan2(forward.x, forward.z)
 
 	_sword_pivot.rotation = SWORD_REST_ROTATION
+	_sword_pivot.position = SWORD_REST_POS
 	var tween := create_tween()
-	tween.tween_property(_sword_pivot, "rotation", SWORD_WINDUP_ROTATION, 0.12) \
+	tween.tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_sword_pivot, "rotation:y", SWORD_SLASH_ROTATION.y * 0.25, 0.08) \
+	tween.parallel().tween_property(_sword_pivot, "rotation", SWORD_WINDUP_ROTATION, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_sword_pivot, "position:y", 1.1, 0.08) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(_sword_pivot, "position:x", 0.0, 0.08) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(_sword_pivot, "rotation:y", SWORD_SLASH_ROTATION.y * 0.25, 0.08) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(_deal_damage)
-	tween.tween_property(_sword_pivot, "rotation", SWORD_SLASH_ROTATION, 0.10) \
+	tween.tween_property(_sword_pivot, "position", SWORD_SLASH_POS, 0.10) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_sword_pivot, "rotation", SWORD_REST_ROTATION, 0.28) \
+	tween.parallel().tween_property(_sword_pivot, "rotation", SWORD_SLASH_ROTATION, 0.10) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_sword_pivot, "position", SWORD_REST_POS, 0.28) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(_sword_pivot, "rotation", SWORD_REST_ROTATION, 0.28) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: _attacking = false)
 

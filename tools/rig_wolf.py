@@ -125,8 +125,8 @@ for f in range(1, FRAMES + 1):
         lo = arm.pose.bones[name + "Lower"]
         up.rotation_mode = 'XYZ'
         lo.rotation_mode = 'XYZ'
-        up.rotation_euler = Euler((swing, 0.0, 0.0))
-        lo.rotation_euler = Euler((knee, 0.0, 0.0))
+        up.rotation_euler = Euler((0.0, 0.0, swing))
+        lo.rotation_euler = Euler((0.0, 0.0, knee))
         up.keyframe_insert("rotation_euler", frame=f)
         lo.keyframe_insert("rotation_euler", frame=f)
     spine = arm.pose.bones["Spine"]
@@ -135,11 +135,11 @@ for f in range(1, FRAMES + 1):
     spine.keyframe_insert("location", frame=f)
     tail = arm.pose.bones["Tail1"]
     tail.rotation_mode = 'XYZ'
-    tail.rotation_euler = Euler((0.25 * math.sin(t), 0.0, 0.0))
+    tail.rotation_euler = Euler((0.0, 0.0, 0.25 * math.sin(t)))
     tail.keyframe_insert("rotation_euler", frame=f)
     head = arm.pose.bones["Head"]
     head.rotation_mode = 'XYZ'
-    head.rotation_euler = Euler((0.08 * math.sin(2.0 * t + 1.0), 0.0, 0.0))
+    head.rotation_euler = Euler((0.0, 0.0, 0.08 * math.sin(2.0 * t + 1.0)))
     head.keyframe_insert("rotation_euler", frame=f)
 
 if arm.animation_data and arm.animation_data.action:
