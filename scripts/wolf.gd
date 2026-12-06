@@ -2,6 +2,7 @@ class_name Wolf
 extends CharacterBody3D
 
 const BOOK_SCENE := preload("res://scenes/book_pickup.tscn")
+const COIN_SCENE := preload("res://scenes/coin_pickup.tscn")
 
 @export var max_health: int = 3
 @export var move_speed: float = 4.0
@@ -17,8 +18,6 @@ var _bob_time: float = 0.0
 var _base_pivot_y: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
-var _anim: AnimationPlayer
-
 @onready var _mesh_pivot: Node3D = $MeshPivot
 @onready var _player: Node3D = get_tree().get_first_node_in_group("player")
 
@@ -28,11 +27,6 @@ func _ready() -> void:
 	health = max_health
 	_mesh_pivot.rotation.y = deg_to_rad(-90.0)
 	_base_pivot_y = _mesh_pivot.position.y
-	_anim = _mesh_pivot.get_node_or_null("Model/AnimationPlayer")
-	if _anim == null:
-		var model := _mesh_pivot.get_node_or_null("Model")
-		if model != null:
-			_anim = model.find_child("AnimationPlayer", true, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -75,14 +69,6 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * 4.0 * delta)
 
 	move_and_slide()
-
-	if _anim != null:
-		if moving:
-			if _anim.current_animation != "Walk":
-				_anim.play("Walk")
-		elif _anim.current_animation != "":
-			_anim.pause()
-		return
 
 	if moving:
 		_bob_time += delta * 14.0
@@ -129,7 +115,21 @@ func _hurt_flash() -> void:
 
 
 func _die() -> void:
+	_drop_coins()
 	var book: Node3D = BOOK_SCENE.instantiate()
 	get_parent().add_child(book)
 	book.global_position = global_position + Vector3.UP * 0.3
 	queue_free()
+
+
+func _drop_coins() -> void:
+	var count := randi_range(1, 2)
+	for i in count:
+		var coin: Node3D = COIN_SCENE.instantiate()
+		get_parent().add_child(coin)
+		var side := 1.0 if i == 0 else -1.0
+		coin.global_position = global_position + Vector3(
+			side * randf_range(0.35, 0.6),
+			0.6,
+			randf_range(-0.25, 0.25)
+		)

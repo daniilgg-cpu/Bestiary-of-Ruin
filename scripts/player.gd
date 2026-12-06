@@ -5,10 +5,10 @@ signal health_changed(current: int, max: int)
 
 const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
 const SWORD_WINDUP_ROTATION := Vector3(-0.7, -1.7, 0.1)
-const SWORD_SLASH_ROTATION := Vector3(-0.5, 2.2, -0.1)
+const SWORD_SLASH_ROTATION := Vector3(-0.45, 1.0, -0.1)
 const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
 const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
-const SWORD_SLASH_POS := Vector3(1.15, 0.65, 0.6)
+const SWORD_SLASH_POS := Vector3(1.05, 0.7, 0.9)
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
