@@ -3,7 +3,7 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
+const SWORD_REST_ROTATION := Vector3(-2.2, -0.35, 0.0)
 const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
 const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
 const SWORD_SLASH_POS := Vector3(1.05, 0.7, 0.9)
@@ -42,9 +42,9 @@ func _ready() -> void:
 	add_to_group("player")
 	health = max_health
 	_q_rest = Quaternion(Basis.from_euler(SWORD_REST_ROTATION))
-	_q_windup = Quaternion(Vector3.RIGHT, PI - SWORD_WINDUP_TILT)
-	_q_slash_start = Quaternion(Vector3.RIGHT, PI - SWORD_SLASH_TILT_START)
-	_q_slash_end = Quaternion(Vector3.RIGHT, PI + SWORD_SLASH_TILT_END)
+	_q_windup = Quaternion(Vector3.RIGHT, -SWORD_WINDUP_TILT)
+	_q_slash_start = Quaternion(Vector3.RIGHT, -SWORD_SLASH_TILT_START)
+	_q_slash_end = Quaternion(Vector3.RIGHT, SWORD_SLASH_TILT_END)
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
