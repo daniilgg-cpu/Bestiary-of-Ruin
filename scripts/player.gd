@@ -9,6 +9,8 @@ const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
 const SWORD_SLASH_POS := Vector3(1.05, 0.7, 0.9)
 const SWORD_SLASH_CTRL := Vector3(0.0, 1.35, 1.2)
 const SWORD_RETURN_CTRL := Vector3(0.1, 0.5, 0.95)
+const SWORD_WINDUP_YAW := -0.28
+const SWORD_SLASH_YAW := 0.35
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -107,6 +109,8 @@ func _try_attack() -> void:
 	var tween := create_tween()
 	tween.tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.18) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_sword_pivot, "rotation:y", SWORD_REST_ROTATION.y + SWORD_WINDUP_YAW, 0.18) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_deal_damage)
 	tween.tween_method(_slash_pose, 0.0, 1.0, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -122,10 +126,12 @@ func _bezier(a: Vector3, ctrl: Vector3, b: Vector3, t: float) -> Vector3:
 
 func _slash_pose(t: float) -> void:
 	_sword_pivot.position = _bezier(SWORD_WINDUP_POS, SWORD_SLASH_CTRL, SWORD_SLASH_POS, t)
+	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_WINDUP_YAW, SWORD_SLASH_YAW, t)
 
 
 func _return_pose(t: float) -> void:
 	_sword_pivot.position = _bezier(SWORD_SLASH_POS, SWORD_RETURN_CTRL, SWORD_REST_POS, t)
+	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_SLASH_YAW, 0.0, t)
 
 
 func _deal_damage() -> void:
