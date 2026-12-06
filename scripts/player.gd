@@ -3,13 +3,10 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_REST_ROTATION := Vector3(-2.2, -0.35, 0.0)
+const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
 const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
 const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
 const SWORD_SLASH_POS := Vector3(1.05, 0.7, 0.9)
-const SWORD_WINDUP_TILT := 0.45
-const SWORD_SLASH_TILT_START := 0.35
-const SWORD_SLASH_TILT_END := 0.25
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -27,10 +24,6 @@ var health: int
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _attack_timer: float = 0.0
 var _attacking := false
-var _q_rest: Quaternion
-var _q_windup: Quaternion
-var _q_slash_start: Quaternion
-var _q_slash_end: Quaternion
 
 @onready var _mesh: Node3D = $MeshPivot
 @onready var _camera_pivot: Node3D = $CameraPivot
@@ -41,10 +34,6 @@ var _q_slash_end: Quaternion
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
-	_q_rest = Quaternion(Basis.from_euler(SWORD_REST_ROTATION))
-	_q_windup = Quaternion(Vector3.RIGHT, -SWORD_WINDUP_TILT)
-	_q_slash_start = Quaternion(Vector3.RIGHT, -SWORD_SLASH_TILT_START)
-	_q_slash_end = Quaternion(Vector3.RIGHT, SWORD_SLASH_TILT_END)
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -113,32 +102,15 @@ func _try_attack() -> void:
 
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	_sword_pivot.position = SWORD_REST_POS
-	var from_pos := _sword_pivot.position
-	var from_q := _sword_pivot.basis.get_rotation_quaternion()
 	var tween := create_tween()
-	tween.tween_method(_windup_pose.bind(from_pos, from_q), 0.0, 1.0, 0.18) \
+	tween.tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.18) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_deal_damage)
-	tween.tween_method(_slash_pose, 0.0, 1.0, 0.12) \
+	tween.tween_property(_sword_pivot, "position", SWORD_SLASH_POS, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_method(_return_pose, 0.0, 1.0, 0.32) \
+	tween.tween_property(_sword_pivot, "position", SWORD_REST_POS, 0.32) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void: _attacking = false)
-
-
-func _windup_pose(t: float, from_pos: Vector3, from_q: Quaternion) -> void:
-	_sword_pivot.position = from_pos.lerp(SWORD_WINDUP_POS, t)
-	_sword_pivot.basis = Basis(from_q.slerp(_q_windup, t))
-
-
-func _slash_pose(t: float) -> void:
-	_sword_pivot.position = SWORD_WINDUP_POS.lerp(SWORD_SLASH_POS, t)
-	_sword_pivot.basis = Basis(_q_slash_start.slerp(_q_slash_end, t))
-
-
-func _return_pose(t: float) -> void:
-	_sword_pivot.position = SWORD_SLASH_POS.lerp(SWORD_REST_POS, t)
-	_sword_pivot.basis = Basis(_q_slash_end.slerp(_q_rest, t))
 
 
 func _deal_damage() -> void:
