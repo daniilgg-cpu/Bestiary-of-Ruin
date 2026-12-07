@@ -3,11 +3,11 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_HOLD_POS := Vector3(0.15, 1.0, 0.5)
-const SWORD_SPIN_PITCH := -0.1
-const SWORD_SPIN_ROLL := -1.57
-const SWORD_SPIN_TURNS := 1.0
-const SWORD_SPIN_TIME := 0.45
+const SWORD_HOLD_POS := Vector3(0.0, 1.0, 0.0)
+const SWORD_GRIP_OFFSET := Vector3(0.35, 0.0, 0.513)
+const SWORD_SPIN_TILT := -0.08
+const SWORD_SPIN_TURNS := 2.0
+const SWORD_SPIN_TIME := 0.4
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -15,7 +15,7 @@ const SWORD_SPIN_TIME := 0.45
 @export var acceleration: float = 12.0
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
-@export var spin_reach: float = 2.2
+@export var spin_reach: float = 1.4
 @export var attack_cooldown: float = 0.7
 @export var mouse_sensitivity: float = 0.003
 
@@ -36,7 +36,8 @@ var _sword_base_scale: Vector3
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
-	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
+	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
+	$MeshPivot/SwordPivot/Sword.position = SWORD_GRIP_OFFSET
 	_sword_base_scale = _sword.scale
 	_sword.visible = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -104,15 +105,14 @@ func _try_attack() -> void:
 		_mesh.rotation.y = atan2(forward.x, forward.z)
 
 	_sword_pivot.position = SWORD_HOLD_POS
-	_sword_pivot.rotation = Vector3(SWORD_SPIN_PITCH, 0.0, SWORD_SPIN_ROLL)
+	_sword_pivot.rotation = Vector3(0.0, 0.0, SWORD_SPIN_TILT)
 	_sword.visible = true
 	_sword.scale = _sword_base_scale * 0.05
 
 	var tween := create_tween()
 	tween.tween_property(_sword, "scale", _sword_base_scale, 0.15) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_method(_spin_pose, 0.0, 1.0, SWORD_SPIN_TIME) \
-		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_spin_pose, 0.0, 1.0, SWORD_SPIN_TIME)
 	tween.tween_property(_sword, "scale", _sword_base_scale * 0.02, 0.15) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
@@ -127,7 +127,7 @@ func _try_attack() -> void:
 
 func _spin_pose(t: float) -> void:
 	_sword_pivot.position = SWORD_HOLD_POS
-	_sword_pivot.rotation = Vector3(SWORD_SPIN_PITCH, t * TAU * SWORD_SPIN_TURNS, SWORD_SPIN_ROLL)
+	_sword_pivot.rotation = Vector3(0.0, t * TAU * SWORD_SPIN_TURNS, SWORD_SPIN_TILT)
 
 
 func _deal_spin_damage() -> void:
