@@ -5,14 +5,16 @@ signal health_changed(current: int, max: int)
 
 const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
 const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
-const SWORD_WINDUP_POS := Vector3(-1.15, 1.5, 0.1)
-const SWORD_SLASH_POS := Vector3(1.05, 0.7, 0.9)
-const SWORD_SLASH_CTRL := Vector3(0.0, 1.35, 1.2)
-const SWORD_RETURN_CTRL := Vector3(0.1, 0.5, 0.95)
+const SWORD_WINDUP_POS := Vector3(-1.35, 1.55, 0.15)
+const SWORD_SLASH_POS := Vector3(1.3, 0.7, 1.0)
+const SWORD_SLASH_CTRL := Vector3(0.1, 1.3, 1.6)
+const SWORD_RETURN_CTRL := Vector3(0.15, 0.45, 1.1)
 const SWORD_WINDUP_YAW := -0.28
 const SWORD_SLASH_YAW := 0.35
 const SWORD_WINDUP_PITCH := -0.22
 const SWORD_SLASH_PITCH := 0.25
+const SWORD_WINDUP_ROLL := -1.1
+const SWORD_SLASH_ROLL := -1.57
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -115,6 +117,8 @@ func _try_attack() -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_sword_pivot, "rotation:x", SWORD_REST_ROTATION.x + SWORD_WINDUP_PITCH, 0.18) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_sword_pivot, "rotation:z", SWORD_REST_ROTATION.z + SWORD_WINDUP_ROLL, 0.18) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_callback(_deal_damage)
 	tween.tween_method(_slash_pose, 0.0, 1.0, 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -132,12 +136,14 @@ func _slash_pose(t: float) -> void:
 	_sword_pivot.position = _bezier(SWORD_WINDUP_POS, SWORD_SLASH_CTRL, SWORD_SLASH_POS, t)
 	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_WINDUP_YAW, SWORD_SLASH_YAW, t)
 	_sword_pivot.rotation.x = SWORD_REST_ROTATION.x + lerpf(SWORD_WINDUP_PITCH, SWORD_SLASH_PITCH, t)
+	_sword_pivot.rotation.z = SWORD_REST_ROTATION.z + lerpf(SWORD_WINDUP_ROLL, SWORD_SLASH_ROLL, t)
 
 
 func _return_pose(t: float) -> void:
 	_sword_pivot.position = _bezier(SWORD_SLASH_POS, SWORD_RETURN_CTRL, SWORD_REST_POS, t)
 	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_SLASH_YAW, 0.0, t)
 	_sword_pivot.rotation.x = SWORD_REST_ROTATION.x + lerpf(SWORD_SLASH_PITCH, 0.0, t)
+	_sword_pivot.rotation.z = SWORD_REST_ROTATION.z + lerpf(SWORD_SLASH_ROLL, 0.0, t)
 
 
 func _deal_damage() -> void:
