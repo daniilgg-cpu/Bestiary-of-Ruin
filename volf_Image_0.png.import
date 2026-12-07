@@ -2,20 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2hhe3ahblp6u"
-path.s3tc="res://.godot/imported/book_0.png-acdd7bf01f1d0d773698b87ee1f1889b.s3tc.ctex"
+uid="uid://lxxmycix5n6m"
+path.s3tc="res://.godot/imported/volf_Image_0.png-847ca943e6a21ce19fbc2ab2cc101d3d.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "b600e254b9a7c5a7b36fcac4865d4b8d"
+"md5": "218e8edb0cf7bc98c103fff171380d46"
 }
 
 [deps]
 
-source_file="res://book_0.png"
-dest_files=["res://.godot/imported/book_0.png-acdd7bf01f1d0d773698b87ee1f1889b.s3tc.ctex"]
+source_file="res://volf_Image_0.png"
+dest_files=["res://.godot/imported/volf_Image_0.png-847ca943e6a21ce19fbc2ab2cc101d3d.s3tc.ctex"]
 
 [params]
 
