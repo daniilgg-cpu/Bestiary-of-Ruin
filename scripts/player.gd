@@ -10,6 +10,11 @@ const SWORD_LAUNCH_FRAC := 0.25
 const SWORD_SPIN_TILT := -0.08
 const SWORD_SPIN_TURNS := 5.0
 const SWORD_SPIN_TIME := 0.8
+const AIMED_FLIGHT_DIST := 4.5
+const AIMED_FLIGHT_TIME := 0.28
+const AIMED_HIT_RADIUS := 0.9
+const AIM_ARM_LENGTH := 2.6
+const HIP_ARM_LENGTH := 4.5
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -17,6 +22,8 @@ const SWORD_SPIN_TIME := 0.8
 @export var acceleration: float = 12.0
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
+@export var aimed_damage: int = 3
+@export var aim_move_multiplier: float = 0.5
 @export var spin_reach: float = 1.4
 @export var attack_cooldown: float = 1.2
 @export var mouse_sensitivity: float = 0.003
@@ -25,6 +32,7 @@ var health: int
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _attack_timer: float = 0.0
 var _attacking := false
+var _aiming := false
 var _spin_origin: Vector3
 var _spin_center: Vector3
 
@@ -56,6 +64,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 	elif event.is_action_pressed("attack"):
 		_try_attack()
+	elif event.is_action_pressed("aim"):
+		_aiming = true
+	elif event.is_action_released("aim"):
+		_aiming = false
 	elif event.is_action_pressed("ui_cancel"):
 		_toggle_mouse()
 
@@ -79,8 +91,19 @@ func _physics_process(delta: float) -> void:
 	direction = direction.normalized() if direction.length() > 0.01 else Vector3.ZERO
 
 	var target_speed := move_speed
-	if Input.is_action_pressed("dash") and direction != Vector3.ZERO:
+	if _aiming:
+		target_speed *= aim_move_multiplier
+	elif Input.is_action_pressed("dash") and direction != Vector3.ZERO:
 		target_speed *= sprint_multiplier
+
+	if _aiming:
+		var cam_fwd := -_camera_pivot.global_transform.basis.z
+		cam_fwd.y = 0.0
+		if cam_fwd.length() > 0.01:
+			_mesh.rotation.y = atan2(cam_fwd.x, cam_fwd.z)
+		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, AIM_ARM_LENGTH, 8.0 * delta)
+	else:
+		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, HIP_ARM_LENGTH, 8.0 * delta)
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 	horizontal = horizontal.lerp(direction * target_speed, acceleration * delta)
@@ -90,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
-	if direction != Vector3.ZERO and not _attacking:
+	if direction != Vector3.ZERO and not _attacking and not _aiming:
 		var target_angle := atan2(direction.x, direction.z)
 		_mesh.rotation.y = lerp_angle(_mesh.rotation.y, target_angle, 10.0 * delta)
 
@@ -111,10 +134,17 @@ func _try_attack() -> void:
 	_mesh.rotation.y = atan2(forward.x, forward.z)
 	forward = forward.normalized()
 
+	_sword.visible = true
+
+	if _aiming:
+		_launch_sword(forward)
+	else:
+		_whirlwind_attack(forward)
+
+
+func _whirlwind_attack(forward: Vector3) -> void:
 	_spin_origin = global_position + forward * SWORD_SPAWN_DIST + Vector3(0.0, 1.0, 0.0)
 	_spin_center = _spin_origin + forward * SWORD_LAUNCH_DIST
-
-	_sword.visible = true
 	_sword.scale = _sword_base_scale * 0.05
 
 	var tween := create_tween()
@@ -131,6 +161,45 @@ func _try_attack() -> void:
 	var damage_tween := create_tween()
 	damage_tween.tween_interval(SWORD_SPIN_TIME * 0.5)
 	damage_tween.tween_callback(_deal_spin_damage)
+
+
+func _launch_sword(forward: Vector3) -> void:
+	_spin_origin = global_position + forward * 0.5 + Vector3(0.0, 1.1, 0.0)
+	_spin_center = _spin_origin + forward * AIMED_FLIGHT_DIST
+	_sword.scale = _sword_base_scale
+
+	var tween := create_tween()
+	tween.tween_method(_aimed_pose, 0.0, 1.0, AIMED_FLIGHT_TIME)
+	tween.tween_property(_sword, "scale", _sword_base_scale * 0.02, 0.12) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		_sword.visible = false
+		_attacking = false
+	)
+
+	var damage_tween := create_tween()
+	damage_tween.tween_interval(AIMED_FLIGHT_TIME * 0.4)
+	damage_tween.tween_callback(_deal_aimed_damage)
+
+
+func _aimed_pose(t: float) -> void:
+	_sword_pivot.global_position = _spin_origin.lerp(_spin_center, t)
+	var dir := (_spin_center - _spin_origin).normalized()
+	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) - PI * 0.5, 0.0)
+
+
+func _deal_aimed_damage() -> void:
+	var dir := (_spin_center - _spin_origin).normalized()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var to: Vector3 = enemy.global_position - _spin_origin
+		to.y = 0.0
+		var along := to.dot(dir)
+		if along < -0.5 or along > AIMED_FLIGHT_DIST:
+			continue
+		if (to - dir * along).length() > AIMED_HIT_RADIUS:
+			continue
+		if enemy.has_method("take_damage"):
+			enemy.take_damage(aimed_damage)
 
 
 func _spin_pose(t: float) -> void:
