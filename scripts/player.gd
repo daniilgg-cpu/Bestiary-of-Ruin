@@ -3,18 +3,11 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
-const SWORD_REST_POS := Vector3(-0.5, 1.05, 0.45)
-const SWORD_WINDUP_POS := Vector3(-0.8, 1.5, 0.25)
-const SWORD_SLASH_POS := Vector3(0.95, 0.7, 0.85)
-const SWORD_SLASH_CTRL := Vector3(0.05, 1.25, 1.25)
-const SWORD_RETURN_CTRL := Vector3(0.1, 0.7, 0.85)
-const SWORD_WINDUP_YAW := -0.28
-const SWORD_SLASH_YAW := 0.35
-const SWORD_WINDUP_PITCH := -0.22
-const SWORD_SLASH_PITCH := 0.25
-const SWORD_WINDUP_ROLL := -1.1
-const SWORD_SLASH_ROLL := -1.57
+const SWORD_HOLD_POS := Vector3(0.15, 1.0, 0.5)
+const SWORD_SPIN_PITCH := -0.1
+const SWORD_SPIN_ROLL := -1.57
+const SWORD_SPIN_TURNS := 1.0
+const SWORD_SPIN_TIME := 0.45
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -22,9 +15,7 @@ const SWORD_SLASH_ROLL := -1.57
 @export var acceleration: float = 12.0
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
-@export var attack_reach: float = 2.6
-@export var attack_arc_deg: float = 85.0
-@export var attack_cleave_radius: float = 1.3
+@export var spin_reach: float = 2.2
 @export var attack_cooldown: float = 0.7
 @export var mouse_sensitivity: float = 0.003
 
@@ -45,7 +36,6 @@ var _sword_base_scale: Vector3
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
-	_sword_pivot.rotation = SWORD_REST_ROTATION
 	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
 	_sword_base_scale = _sword.scale
 	_sword.visible = false
@@ -113,26 +103,16 @@ func _try_attack() -> void:
 	if forward.length() > 0.01:
 		_mesh.rotation.y = atan2(forward.x, forward.z)
 
-	_sword_pivot.rotation = SWORD_REST_ROTATION
-	_sword_pivot.position = SWORD_REST_POS
+	_sword_pivot.position = SWORD_HOLD_POS
+	_sword_pivot.rotation = Vector3(SWORD_SPIN_PITCH, 0.0, SWORD_SPIN_ROLL)
 	_sword.visible = true
 	_sword.scale = _sword_base_scale * 0.05
+
 	var tween := create_tween()
-	tween.tween_property(_sword, "scale", _sword_base_scale, 0.18) \
+	tween.tween_property(_sword, "scale", _sword_base_scale, 0.15) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.18) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(_sword_pivot, "rotation:y", SWORD_REST_ROTATION.y + SWORD_WINDUP_YAW, 0.18) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(_sword_pivot, "rotation:x", SWORD_REST_ROTATION.x + SWORD_WINDUP_PITCH, 0.18) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(_sword_pivot, "rotation:z", SWORD_REST_ROTATION.z + SWORD_WINDUP_ROLL, 0.18) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(_deal_damage)
-	tween.tween_method(_slash_pose, 0.0, 1.0, 0.12) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_method(_return_pose, 0.0, 1.0, 0.32) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_method(_spin_pose, 0.0, 1.0, SWORD_SPIN_TIME) \
+		.set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_sword, "scale", _sword_base_scale * 0.02, 0.15) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
@@ -140,41 +120,21 @@ func _try_attack() -> void:
 		_attacking = false
 	)
 
-
-func _bezier(a: Vector3, ctrl: Vector3, b: Vector3, t: float) -> Vector3:
-	var inv := 1.0 - t
-	return inv * inv * a + 2.0 * inv * t * ctrl + t * t * b
-
-
-func _slash_pose(t: float) -> void:
-	_sword_pivot.position = _bezier(SWORD_WINDUP_POS, SWORD_SLASH_CTRL, SWORD_SLASH_POS, t)
-	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_WINDUP_YAW, SWORD_SLASH_YAW, t)
-	_sword_pivot.rotation.x = SWORD_REST_ROTATION.x + lerpf(SWORD_WINDUP_PITCH, SWORD_SLASH_PITCH, t)
-	_sword_pivot.rotation.z = SWORD_REST_ROTATION.z + lerpf(SWORD_WINDUP_ROLL, SWORD_SLASH_ROLL, t)
+	var damage_tween := create_tween()
+	damage_tween.tween_interval(0.15 + SWORD_SPIN_TIME * 0.4)
+	damage_tween.tween_callback(_deal_spin_damage)
 
 
-func _return_pose(t: float) -> void:
-	_sword_pivot.position = _bezier(SWORD_SLASH_POS, SWORD_RETURN_CTRL, SWORD_REST_POS, t)
-	_sword_pivot.rotation.y = SWORD_REST_ROTATION.y + lerpf(SWORD_SLASH_YAW, 0.0, t)
-	_sword_pivot.rotation.x = SWORD_REST_ROTATION.x + lerpf(SWORD_SLASH_PITCH, 0.0, t)
-	_sword_pivot.rotation.z = SWORD_REST_ROTATION.z + lerpf(SWORD_SLASH_ROLL, 0.0, t)
+func _spin_pose(t: float) -> void:
+	_sword_pivot.position = SWORD_HOLD_POS
+	_sword_pivot.rotation = Vector3(SWORD_SPIN_PITCH, t * TAU * SWORD_SPIN_TURNS, SWORD_SPIN_ROLL)
 
 
-func _deal_damage() -> void:
-	var forward := _mesh.global_transform.basis.z
-	forward.y = 0.0
-	forward = forward.normalized()
-	var max_angle := deg_to_rad(attack_arc_deg)
-
+func _deal_spin_damage() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		var to: Vector3 = enemy.global_position - global_position
 		to.y = 0.0
-		var distance := to.length()
-		if distance > attack_reach:
-			continue
-		if distance > attack_cleave_radius and forward.angle_to(to.normalized()) > max_angle:
-			continue
-		if enemy.has_method("take_damage"):
+		if to.length() <= spin_reach and enemy.has_method("take_damage"):
 			enemy.take_damage(attack_damage)
 
 
