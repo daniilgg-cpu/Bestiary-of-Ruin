@@ -4,7 +4,7 @@ extends CharacterBody3D
 signal health_changed(current: int, max: int)
 
 const SWORD_GRIP_POS := Vector3(0.35, 0.0, 0.0)
-const SWORD_BASE_ROT_X := -90.0
+const SWORD_BASE_ROT_X := -75.455
 const SWORD_SPAWN_DIST := 0.6
 const SWORD_LAUNCH_DIST := 2.0
 const SWORD_LAUNCH_FRAC := 0.25
@@ -196,7 +196,7 @@ func _launch_sword(forward: Vector3) -> void:
 func _aimed_pose(t: float) -> void:
 	_sword_pivot.global_position = _spin_origin.lerp(_spin_center, t)
 	var dir := (_spin_center - _spin_origin).normalized()
-	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) - PI * 0.5, 0.0)
+	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) + PI, 0.0)
 
 
 func _deal_aimed_damage() -> void:
