@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://gosf7w6ynoal"]
+
+[ext_resource type="PackedScene" uid="uid://bs06dug1h47tx" path="res://volf_rigged.glb" id="1_xlaks"]
+
+[node name="Node3D" type="Node3D" unique_id=1986627557]
+
+[node name="volf_rigged" parent="." unique_id=882026452 instance=ExtResource("1_xlaks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04315278, 0, -0.022669815)

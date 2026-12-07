@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0g2tg7hir0km"
-path.s3tc="res://.godot/imported/volf_2.png-178eff1c8aa5f8b96affb7bd023815af.s3tc.ctex"
+uid="uid://cp7tixqbekrq8"
+path.s3tc="res://.godot/imported/volf_Image_2.png-9e6101f28ff167f58b09cc8b140ac1e9.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,27 +14,21 @@ generator_parameters={
 
 [deps]
 
-source_file="res://volf_2.png"
-dest_files=["res://.godot/imported/volf_2.png-178eff1c8aa5f8b96affb7bd023815af.s3tc.ctex"]
+source_file="res://volf_Image_2.png"
+dest_files=["res://.godot/imported/volf_Image_2.png-9e6101f28ff167f58b09cc8b140ac1e9.s3tc.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=1
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
-roughness/src_normal="res://volf_2.png"
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
+roughness/src_normal="res://volf_Image_2.png"
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false

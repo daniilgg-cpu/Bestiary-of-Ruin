@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/coin_pickup.gd" id="1_coin"]
+[ext_resource type="PackedScene" path="res://monet.glb" id="2_model"]
+
+[node name="CoinPickup" type="Node3D"]
+script = ExtResource("1_coin")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.25847, -0.10113, 0.11386, 0.10113, -0.05372, -0.27729, 0.11386, 0.27729, -0.01219, 0, 0, 0)
