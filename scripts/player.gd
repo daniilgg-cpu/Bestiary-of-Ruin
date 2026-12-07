@@ -37,6 +37,9 @@ var _attacking := false
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var _sword_pivot: Node3D = $MeshPivot/SwordPivot
+@onready var _sword: Node3D = $MeshPivot/SwordPivot/Sword
+
+var _sword_base_scale: Vector3
 
 
 func _ready() -> void:
@@ -44,6 +47,8 @@ func _ready() -> void:
 	health = max_health
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
+	_sword_base_scale = _sword.scale
+	_sword.visible = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 
@@ -110,8 +115,12 @@ func _try_attack() -> void:
 
 	_sword_pivot.rotation = SWORD_REST_ROTATION
 	_sword_pivot.position = SWORD_REST_POS
+	_sword.visible = true
+	_sword.scale = _sword_base_scale * 0.05
 	var tween := create_tween()
-	tween.tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.18) \
+	tween.tween_property(_sword, "scale", _sword_base_scale, 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_sword_pivot, "position", SWORD_WINDUP_POS, 0.18) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.parallel().tween_property(_sword_pivot, "rotation:y", SWORD_REST_ROTATION.y + SWORD_WINDUP_YAW, 0.18) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -124,7 +133,12 @@ func _try_attack() -> void:
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_method(_return_pose, 0.0, 1.0, 0.32) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_callback(func() -> void: _attacking = false)
+	tween.tween_property(_sword, "scale", _sword_base_scale * 0.02, 0.15) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(func() -> void:
+		_sword.visible = false
+		_attacking = false
+	)
 
 
 func _bezier(a: Vector3, ctrl: Vector3, b: Vector3, t: float) -> Vector3:
