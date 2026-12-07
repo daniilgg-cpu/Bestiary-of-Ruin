@@ -14,9 +14,9 @@ const COIN_SCENE := preload("res://scenes/coin_pickup.tscn")
 var health: int
 var _aggro := false
 var _attack_timer: float = 0.0
-var _bob_time: float = 0.0
-var _base_pivot_y: float = 0.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+var _anim: AnimationPlayer
 
 @onready var _mesh_pivot: Node3D = $MeshPivot
 @onready var _player: Node3D = get_tree().get_first_node_in_group("player")
@@ -26,7 +26,9 @@ func _ready() -> void:
 	add_to_group("enemies")
 	health = max_health
 	_mesh_pivot.rotation.y = deg_to_rad(-90.0)
-	_base_pivot_y = _mesh_pivot.position.y
+	var model := _mesh_pivot.get_node_or_null("Model")
+	if model != null:
+		_anim = model.find_child("AnimationPlayer", true, false)
 
 
 func _physics_process(delta: float) -> void:
@@ -70,23 +72,20 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
-	if moving:
-		_bob_time += delta * 14.0
-		_mesh_pivot.position.y = _base_pivot_y + absf(sin(_bob_time)) * 0.09
-		_mesh_pivot.rotation.z = sin(_bob_time) * 0.08
-		_mesh_pivot.rotation.x = sin(_bob_time * 0.5) * 0.12
-	else:
-		_mesh_pivot.position.y = lerpf(_mesh_pivot.position.y, _base_pivot_y, 8.0 * delta)
-		_mesh_pivot.rotation.z = lerpf(_mesh_pivot.rotation.z, 0.0, 8.0 * delta)
-		_mesh_pivot.rotation.x = lerpf(_mesh_pivot.rotation.x, 0.0, 8.0 * delta)
+	if _anim != null:
+		if moving:
+			if _anim.current_animation != "Walk":
+				_anim.play("Walk")
+		elif _anim.current_animation != "":
+			_anim.pause()
 
 
 func _attack() -> void:
 	var forward := -global_transform.basis.z
 	var tween := create_tween()
-	tween.tween_property(_mesh_pivot, "position", Vector3(0.0, _base_pivot_y, 0.35), 0.12) \
+	tween.tween_property(_mesh_pivot, "position", Vector3(0.0, 0.0, 0.35), 0.12) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_mesh_pivot, "position", Vector3(0.0, _base_pivot_y, 0.0), 0.25) \
+	tween.tween_property(_mesh_pivot, "position", Vector3.ZERO, 0.25) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 	var hit_timer := get_tree().create_timer(0.12)

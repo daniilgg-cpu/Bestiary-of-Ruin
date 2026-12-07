@@ -4,11 +4,11 @@ extends CharacterBody3D
 signal health_changed(current: int, max: int)
 
 const SWORD_REST_ROTATION := Vector3(0.55, -0.35, 0.0)
-const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
-const SWORD_WINDUP_POS := Vector3(-1.35, 1.55, 0.15)
-const SWORD_SLASH_POS := Vector3(1.3, 0.7, 1.0)
-const SWORD_SLASH_CTRL := Vector3(0.1, 1.3, 1.6)
-const SWORD_RETURN_CTRL := Vector3(0.15, 0.7, 0.95)
+const SWORD_REST_POS := Vector3(-0.5, 1.05, 0.45)
+const SWORD_WINDUP_POS := Vector3(-0.8, 1.5, 0.25)
+const SWORD_SLASH_POS := Vector3(0.95, 0.7, 0.85)
+const SWORD_SLASH_CTRL := Vector3(0.05, 1.25, 1.25)
+const SWORD_RETURN_CTRL := Vector3(0.1, 0.7, 0.85)
 const SWORD_WINDUP_YAW := -0.28
 const SWORD_SLASH_YAW := 0.35
 const SWORD_WINDUP_PITCH := -0.22
