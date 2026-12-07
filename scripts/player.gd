@@ -195,9 +195,12 @@ func _launch_sword(forward: Vector3) -> void:
 
 
 func _aimed_pose(t: float) -> void:
-	_sword_pivot.global_position = _spin_origin.lerp(_spin_center, t)
 	var dir := (_spin_center - _spin_origin).normalized()
-	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) + PI, t * TAU * SWORD_THROW_ROLLS)
+	var theta: float = atan2(dir.x, dir.z) + PI
+	var rho: float = t * TAU * SWORD_THROW_ROLLS
+	var basis := Basis(Vector3.UP, theta) * Basis(Vector3(0, 0, 1), rho)
+	var line_point: Vector3 = _spin_origin.lerp(_spin_center, t)
+	_sword_pivot.global_transform = Transform3D(basis, line_point - basis * SWORD_GRIP_POS)
 
 
 func _deal_aimed_damage() -> void:
