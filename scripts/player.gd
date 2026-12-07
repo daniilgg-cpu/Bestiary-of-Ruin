@@ -8,7 +8,7 @@ const SWORD_REST_POS := Vector3(-0.8, 1.05, 0.3)
 const SWORD_WINDUP_POS := Vector3(-1.35, 1.55, 0.15)
 const SWORD_SLASH_POS := Vector3(1.3, 0.7, 1.0)
 const SWORD_SLASH_CTRL := Vector3(0.1, 1.3, 1.6)
-const SWORD_RETURN_CTRL := Vector3(0.15, 0.45, 1.1)
+const SWORD_RETURN_CTRL := Vector3(0.15, 0.7, 0.95)
 const SWORD_WINDUP_YAW := -0.28
 const SWORD_SLASH_YAW := 0.35
 const SWORD_WINDUP_PITCH := -0.22
@@ -43,7 +43,7 @@ func _ready() -> void:
 	add_to_group("player")
 	health = max_health
 	_sword_pivot.rotation = SWORD_REST_ROTATION
-	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
+	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(90.0), 0.0, 0.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 

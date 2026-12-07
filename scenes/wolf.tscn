@@ -16,4 +16,4 @@ shape = SubResource("BoxShape3D_body")
 [node name="MeshPivot" type="Node3D" parent="."]
 
 [node name="Model" parent="MeshPivot" instance=ExtResource("2_model")]
-transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0.59, 0)
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0.063, 0)
