@@ -233,6 +233,10 @@ func _deal_spin_damage() -> void:
 			enemy.take_damage(attack_damage)
 
 
+func is_aiming() -> bool:
+	return _aiming
+
+
 func attack_cooldown_fraction() -> float:
 	return _attack_timer / attack_cooldown
 
