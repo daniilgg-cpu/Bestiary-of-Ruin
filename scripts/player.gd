@@ -3,11 +3,13 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_HOLD_POS := Vector3(0.0, 1.0, 0.0)
 const SWORD_GRIP_OFFSET := Vector3(0.35, 0.0, 0.513)
+const SWORD_SPAWN_DIST := 0.6
+const SWORD_LAUNCH_DIST := 2.0
+const SWORD_LAUNCH_FRAC := 0.25
 const SWORD_SPIN_TILT := -0.08
-const SWORD_SPIN_TURNS := 2.0
-const SWORD_SPIN_TIME := 0.4
+const SWORD_SPIN_TURNS := 5.0
+const SWORD_SPIN_TIME := 0.8
 
 @export var max_health: int = 100
 @export var move_speed: float = 6.0
@@ -23,6 +25,8 @@ var health: int
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _attack_timer: float = 0.0
 var _attacking := false
+var _spin_origin: Vector3
+var _spin_center: Vector3
 
 @onready var _mesh: Node3D = $MeshPivot
 @onready var _camera_pivot: Node3D = $CameraPivot
@@ -101,18 +105,22 @@ func _try_attack() -> void:
 
 	var forward := -_camera_pivot.global_transform.basis.z
 	forward.y = 0.0
-	if forward.length() > 0.01:
-		_mesh.rotation.y = atan2(forward.x, forward.z)
+	if forward.length() < 0.01:
+		forward = _mesh.global_transform.basis.z
+		forward.y = 0.0
+	_mesh.rotation.y = atan2(forward.x, forward.z)
+	forward = forward.normalized()
 
-	_sword_pivot.position = SWORD_HOLD_POS
-	_sword_pivot.rotation = Vector3(0.0, 0.0, SWORD_SPIN_TILT)
+	_spin_origin = global_position + forward * SWORD_SPAWN_DIST + Vector3(0.0, 1.0, 0.0)
+	_spin_center = _spin_origin + forward * SWORD_LAUNCH_DIST
+
 	_sword.visible = true
 	_sword.scale = _sword_base_scale * 0.05
 
 	var tween := create_tween()
-	tween.tween_property(_sword, "scale", _sword_base_scale, 0.15) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_method(_spin_pose, 0.0, 1.0, SWORD_SPIN_TIME)
+	tween.parallel().tween_property(_sword, "scale", _sword_base_scale, 0.12) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_sword, "scale", _sword_base_scale * 0.02, 0.15) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
@@ -121,18 +129,21 @@ func _try_attack() -> void:
 	)
 
 	var damage_tween := create_tween()
-	damage_tween.tween_interval(0.15 + SWORD_SPIN_TIME * 0.4)
+	damage_tween.tween_interval(SWORD_SPIN_TIME * 0.5)
 	damage_tween.tween_callback(_deal_spin_damage)
 
 
 func _spin_pose(t: float) -> void:
-	_sword_pivot.position = SWORD_HOLD_POS
-	_sword_pivot.rotation = Vector3(0.0, t * TAU * SWORD_SPIN_TURNS, SWORD_SPIN_TILT)
+	var pos := _spin_center
+	if t < SWORD_LAUNCH_FRAC:
+		pos = _spin_origin.lerp(_spin_center, t / SWORD_LAUNCH_FRAC)
+	_sword_pivot.global_position = pos
+	_sword_pivot.global_rotation = Vector3(0.0, t * TAU * SWORD_SPIN_TURNS, SWORD_SPIN_TILT)
 
 
 func _deal_spin_damage() -> void:
 	for enemy in get_tree().get_nodes_in_group("enemies"):
-		var to: Vector3 = enemy.global_position - global_position
+		var to: Vector3 = enemy.global_position - _spin_center
 		to.y = 0.0
 		if to.length() <= spin_reach and enemy.has_method("take_damage"):
 			enemy.take_damage(attack_damage)
