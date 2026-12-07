@@ -18,7 +18,7 @@ const SWORD_SPIN_TIME := 0.8
 @export var jump_velocity: float = 5.5
 @export var attack_damage: int = 1
 @export var spin_reach: float = 1.4
-@export var attack_cooldown: float = 0.7
+@export var attack_cooldown: float = 1.2
 @export var mouse_sensitivity: float = 0.003
 
 var health: int
@@ -147,6 +147,10 @@ func _deal_spin_damage() -> void:
 		to.y = 0.0
 		if to.length() <= spin_reach and enemy.has_method("take_damage"):
 			enemy.take_damage(attack_damage)
+
+
+func attack_cooldown_fraction() -> float:
+	return _attack_timer / attack_cooldown
 
 
 func take_damage(amount: int) -> void:
