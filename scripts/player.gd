@@ -3,7 +3,8 @@ extends CharacterBody3D
 
 signal health_changed(current: int, max: int)
 
-const SWORD_GRIP_OFFSET := Vector3(0.35, 0.0, 0.513)
+const SWORD_GRIP_POS := Vector3(0.35, 0.0, 0.0)
+const SWORD_BASE_ROT_X := -90.0
 const SWORD_SPAWN_DIST := 0.6
 const SWORD_LAUNCH_DIST := 2.0
 const SWORD_LAUNCH_FRAC := 0.25
@@ -13,7 +14,7 @@ const SWORD_SPIN_TIME := 0.8
 const AIMED_FLIGHT_DIST := 4.5
 const AIMED_FLIGHT_TIME := 0.28
 const AIMED_HIT_RADIUS := 0.9
-const AIM_ARM_LENGTH := 2.6
+const AIM_ARM_LENGTH := 0.6
 const HIP_ARM_LENGTH := 4.5
 
 @export var max_health: int = 100
@@ -37,6 +38,7 @@ var _spin_origin: Vector3
 var _spin_center: Vector3
 
 @onready var _mesh: Node3D = $MeshPivot
+@onready var _body_mesh: MeshInstance3D = $MeshPivot/MeshInstance3D
 @onready var _camera_pivot: Node3D = $CameraPivot
 @onready var _spring_arm: SpringArm3D = $CameraPivot/SpringArm3D
 @onready var _sword_pivot: Node3D = $MeshPivot/SwordPivot
@@ -48,8 +50,15 @@ var _sword_base_scale: Vector3
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
-	$MeshPivot/SwordPivot/Sword.rotation = Vector3(deg_to_rad(-90.0), 0.0, 0.0)
-	$MeshPivot/SwordPivot/Sword.position = SWORD_GRIP_OFFSET
+	var sword_base: Node3D = $MeshPivot/SwordPivot/Sword
+	sword_base.rotation = Vector3(deg_to_rad(SWORD_BASE_ROT_X), 0.0, 0.0)
+	var mesh_child := sword_base.find_child("*", true, false) as Node3D
+	var mesh_offset := Vector3.ZERO
+	if mesh_child != null:
+		mesh_offset = sword_base.scale * mesh_child.position
+	sword_base.position = SWORD_GRIP_POS \
+		- Basis(Vector3.RIGHT, deg_to_rad(SWORD_BASE_ROT_X)) * mesh_offset
+	_spring_arm.add_excluded_object(get_rid())
 	_sword_base_scale = _sword.scale
 	_sword.visible = false
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -97,12 +106,14 @@ func _physics_process(delta: float) -> void:
 		target_speed *= sprint_multiplier
 
 	if _aiming:
+		_body_mesh.visible = false
 		var cam_fwd := -_camera_pivot.global_transform.basis.z
 		cam_fwd.y = 0.0
 		if cam_fwd.length() > 0.01:
 			_mesh.rotation.y = atan2(cam_fwd.x, cam_fwd.z)
 		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, AIM_ARM_LENGTH, 8.0 * delta)
 	else:
+		_body_mesh.visible = true
 		_spring_arm.spring_length = lerpf(_spring_arm.spring_length, HIP_ARM_LENGTH, 8.0 * delta)
 
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
