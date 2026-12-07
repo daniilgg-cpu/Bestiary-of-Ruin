@@ -14,6 +14,7 @@ const SWORD_SPIN_TIME := 0.8
 const AIMED_FLIGHT_DIST := 4.5
 const AIMED_FLIGHT_TIME := 0.28
 const AIMED_HIT_RADIUS := 0.9
+const SWORD_THROW_ROLLS := 2.0
 const AIM_ARM_LENGTH := 0.6
 const HIP_ARM_LENGTH := 4.5
 
@@ -196,7 +197,7 @@ func _launch_sword(forward: Vector3) -> void:
 func _aimed_pose(t: float) -> void:
 	_sword_pivot.global_position = _spin_origin.lerp(_spin_center, t)
 	var dir := (_spin_center - _spin_origin).normalized()
-	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) + PI, 0.0)
+	_sword_pivot.global_rotation = Vector3(0.0, atan2(dir.x, dir.z) + PI, t * TAU * SWORD_THROW_ROLLS)
 
 
 func _deal_aimed_damage() -> void:
